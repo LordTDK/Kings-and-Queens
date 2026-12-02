@@ -537,5 +537,18 @@
     refresh(current);
   });
 
+  /* ---------- Turning rollers ---------- */
+  // The parchment's surface moves at roughly the scroll speed; the front face of
+  // a roller is foreshortened, so its markings travel a little slower.
+  let rollQueued = false;
+  function turnRollers() {
+    rollQueued = false;
+    document.documentElement.style.setProperty("--roll", (-window.scrollY * 0.7).toFixed(1) + "px");
+  }
+  window.addEventListener("scroll", () => {
+    if (!rollQueued) { rollQueued = true; requestAnimationFrame(turnRollers); }
+  }, { passive: true });
+  turnRollers();
+
   show(location.hash.slice(1));
 })();

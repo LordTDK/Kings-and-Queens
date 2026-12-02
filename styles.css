@@ -15,6 +15,8 @@
   --gold-hi: #e3c165;
   --rule: rgba(90, 60, 30, .28);
   --seal: #8e1f16;
+  --rod-h: 38px;          /* thickness of each roller */
+  --roll: 0px;            /* set by script as the page scrolls */
 
   --f-display: "UnifrakturMaguntia", "Old English Text MT", "Luminari", serif;
   --f-label: "IM Fell English SC", "Cormorant SC", Georgia, serif;
@@ -35,7 +37,7 @@ body {
   font-family: var(--f-body);
   font-size: 18px;
   line-height: 1.5;
-  padding-block: 28px 48px;
+  padding-block: calc(var(--rod-h) + 2px) calc(var(--rod-h) + 2px);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -47,30 +49,79 @@ body {
   position: relative;
 }
 
+/* Rollers stay fixed to the top and bottom of the screen. --roll is set from
+   the scroll position, so the bands and fibres on the rolled parchment (and the
+   grain on the wooden handles) travel across the roller as if it were turning. */
 .rod {
-  position: relative;
-  height: 26px;
-  margin: 0 -6px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #6b4224 0%, #a5703f 30%, #5a3519 60%, #3b220f 100%);
-  box-shadow: 0 6px 12px rgba(0,0,0,.45);
-  z-index: 2;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  position: fixed;
+  left: 0; right: 0;
+  margin-inline: auto;
+  width: min(792px, calc(100% - 2 * var(--gutter) - 8px));
+  height: var(--rod-h);
+  border-radius: 7px;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      rgba(50, 28, 8, .62) 0%,
+      rgba(90, 60, 20, .12) 22%,
+      rgba(255, 252, 238, .5) 40%,
+      rgba(255, 250, 230, .05) 58%,
+      rgba(70, 40, 12, .35) 80%,
+      rgba(40, 22, 6, .72) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9 .25' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .08  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    repeating-linear-gradient(180deg,
+      transparent 0 6px,
+      rgba(110, 72, 28, .32) 6px 7px,
+      transparent 7px 12px,
+      rgba(110, 72, 28, .16) 12px 14px,
+      transparent 14px 19px),
+    var(--parch-deep);
+  background-position: 0 0, 0 var(--roll), 0 var(--roll), 0 0;
 }
+.rod-top {
+  top: env(safe-area-inset-top, 0px);
+  box-shadow: 0 9px 14px -3px rgba(60, 35, 10, .55), 0 2px 3px rgba(0, 0, 0, .4);
+}
+.rod-bottom {
+  bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -9px 14px -3px rgba(60, 35, 10, .55), 0 -2px 3px rgba(0, 0, 0, .4);
+}
+/* Wooden handles at each end, turning with the roll. */
 .rod::before, .rod::after {
   content: "";
   position: absolute;
-  top: -5px;
-  width: 22px; height: 36px;
-  border-radius: 9px;
-  background: radial-gradient(circle at 40% 35%, var(--gold-hi), var(--gold) 45%, #6b4a12 100%);
-  box-shadow: 0 3px 6px rgba(0,0,0,.5);
+  top: -5px; bottom: -5px;
+  width: 15px;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, .6) 0%,
+      rgba(0, 0, 0, 0) 30%,
+      rgba(255, 228, 170, .4) 44%,
+      rgba(0, 0, 0, 0) 62%,
+      rgba(0, 0, 0, .65) 100%),
+    repeating-linear-gradient(180deg, #6b4224 0 3px, #9a6534 3px 8px, #4f2e14 8px 10px, #7a4b26 10px 14px),
+    #6b4224;
+  background-position: 0 0, 0 calc(var(--roll) * 1.4), 0 0;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .5);
 }
-.rod::before { left: -10px; }
-.rod::after { right: -10px; }
+.rod::before { left: -13px; border-left: 3px solid var(--gold); }
+.rod::after { right: -13px; border-right: 3px solid var(--gold); }
+/* Paint the phone's status-bar strip so the page doesn't show above the top roller. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--table);
+  z-index: 21;
+}
 
 .parchment {
   position: relative;
-  margin: -10px 4px;
+  margin: 0 4px;
   padding: 40px clamp(18px, 5vw, 64px) 44px;
   background-color: var(--parch);
   background-image:
