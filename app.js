@@ -55,7 +55,7 @@
   const reignedIn = (m, y) => m.segments.some((s) => y >= s[0] && y <= segEnd(s));
 
   /* ---------- Settings & pools ---------- */
-  const settings = Object.assign({ saxon: false, focus: "all", cardMode: "name", orderMode: "run" }, store.get("kq-settings", {}));
+  const settings = Object.assign({ saxon: false, focus: "all", cardMode: "name", orderMode: "run", rollView: "list" }, store.get("kq-settings", {}));
   const saveSettings = () => store.set("kq-settings", settings);
   let mastery = store.get("kq-mastery", {});
 
@@ -107,8 +107,11 @@
 
   /* ---------- Tabs & routing ---------- */
   const TABS = ["roll", "cards", "quiz", "order", "rhyme"];
+  // #roll and #tree are two views of the same tab.
   function show(tab) {
-    if (!TABS.includes(tab)) tab = "roll";
+    if (tab === "tree") { settings.rollView = "tree"; tab = "roll"; saveSettings(); }
+    else if (tab === "roll") { settings.rollView = "list"; saveSettings(); }
+    else if (!TABS.includes(tab)) tab = "roll";
     $$(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     $$(".panel").forEach((p) => (p.hidden = p.id !== "panel-" + tab));
     $("#controls").hidden = tab === "rhyme";
@@ -116,16 +119,18 @@
     refresh(tab);
   }
   let current = "roll";
+  const go = (target) => {
+    if (location.hash !== "#" + target) location.hash = target;
+    else show(target);
+  };
   $$(".tab").forEach((b) =>
-    b.addEventListener("click", () => {
-      if (location.hash !== "#" + b.dataset.tab) location.hash = b.dataset.tab;
-      else show(b.dataset.tab);
-    })
+    b.addEventListener("click", () => go(b.dataset.tab === "roll" && settings.rollView === "tree" ? "tree" : b.dataset.tab))
   );
+  $$(".viewswitch button").forEach((b) => b.addEventListener("click", () => go(b.dataset.view === "tree" ? "tree" : "roll")));
   window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
   function refresh(tab) {
-    if (tab === "roll") renderRoll();
+    if (tab === "roll") renderRollView();
     if (tab === "cards") nextCard();
     if (tab === "quiz") nextQuestion();
     if (tab === "order") newOrder();
@@ -220,7 +225,7 @@
 
   const yearIn = $("#find-year");
   function findYear() {
-    $$("#roll .entry.hit").forEach((e) => e.classList.remove("hit"));
+    $$("#roll .entry.hit, #tree .tnode.hit").forEach((e) => e.classList.remove("hit"));
     const out = $("#find-out");
     const y = parseInt(yearIn.value, 10);
     if (!yearIn.value) { out.textContent = "Type a year to see who wore the crown."; return; }
@@ -237,17 +242,159 @@
     }
     let firstHit = null;
     who.forEach((m) => {
-      const el = $(`#roll .entry[data-id="${m.id}"]`);
-      if (el) { el.classList.add("hit"); firstHit = firstHit || el; }
+      const els = settings.rollView === "tree" ? $$(`#tree .tnode[data-m="${m.id}"]`) : $$(`#roll .entry[data-id="${m.id}"]`);
+      els.forEach((el) => { el.classList.add("hit"); firstHit = firstHit || el; });
     });
     return firstHit;
   }
   yearIn.addEventListener("input", findYear);
   $("#find-go").addEventListener("click", () => {
     const el = findYear();
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
   });
   yearIn.addEventListener("keydown", (e) => { if (e.key === "Enter") $("#find-go").click(); });
+
+
+  /* ---------- Family tree ---------- */
+  function renderRollView() {
+    const tree = settings.rollView === "tree";
+    $$(".viewswitch button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.view === "tree") === tree)));
+    $("#roll").hidden = tree;
+    $("#roll-note").hidden = tree;
+    $("#tree").hidden = !tree;
+    if (tree) renderTree(); else renderRoll();
+  }
+
+  const TW = 118, TH = 56, TGAP = 18, TROW = 86;
+  const people = FAMILY.map((f) => {
+    const mon = f.m ? byId[f.m] : !f.name && byId[f.id] ? byId[f.id] : null;
+    return Object.assign({}, f, { mon, kids: [] });
+  });
+  const personById = Object.fromEntries(people.map((p) => [p.id, p]));
+  people.forEach((p) => p.parent && personById[p.parent].kids.push(p));
+  const personName = (p) => p.name || title(p.mon);
+  // Interrupted reigns are shortened to fit a tree box: 1422–61, 1470–71.
+  const shortReign = (m) => m.segments.length < 2 ? reignText(m) : m.segments
+    .map(([a, b]) => `${a}–${Math.floor(a / 100) === Math.floor(b / 100) ? String(b).slice(-2) : b}`).join(", ");
+  const personSub = (p) => (p.mon ? p.reign || shortReign(p.mon) : p.note || "");
+
+  /* Tidy layout: lay out each subtree, then push sibling subtrees apart just
+     far enough that their outlines (per generation) never overlap. */
+  function place(n) {
+    if (!n.kids.length) { n.contour = [[-TW / 2, TW / 2]]; return; }
+    n.kids.forEach(place);
+    let merged = null;
+    const offs = [];
+    n.kids.forEach((k) => {
+      if (!merged) { offs.push(0); merged = k.contour.map((c) => c.slice()); return; }
+      let off = -Infinity;
+      for (let d = 0; d < Math.min(merged.length, k.contour.length); d++) off = Math.max(off, merged[d][1] - k.contour[d][0] + TGAP);
+      offs.push(off);
+      k.contour.forEach(([l, r], d) => { if (d < merged.length) merged[d][1] = r + off; else merged.push([l + off, r + off]); });
+    });
+    const mid = (offs[0] + offs[offs.length - 1]) / 2;
+    n.kids.forEach((k, i) => (k.dx = offs[i] - mid));
+    n.contour = [[-TW / 2, TW / 2], ...merged.map(([l, r]) => [l - mid, r - mid])];
+  }
+  function assign(n, x, depth, out) {
+    n.x = x; n.depth = depth;
+    out.push(n);
+    n.kids.forEach((k) => assign(k, x + k.dx, depth + 1, out));
+  }
+
+  function treeSection(heading, roots) {
+    const top = { id: "_root", kids: roots, virtual: true };
+    place(top);
+    const all = [];
+    assign(top, 0, -1, all);
+    const nodes = all.filter((n) => !n.virtual);
+    const minX = Math.min(...nodes.map((n) => n.x)) - TW / 2;
+    const maxX = Math.max(...nodes.map((n) => n.x)) + TW / 2;
+    const depth = Math.max(...nodes.map((n) => n.depth));
+    const pad = 16;
+    const W = Math.ceil(maxX - minX + pad * 2);
+    const H = (depth + 1) * TROW - (TROW - TH) + pad * 2;
+    const X = (n) => n.x - minX + pad;
+    const Y = (n) => n.depth * TROW + pad;
+
+    const numbers = Object.fromEntries(sequence().map((m, i) => [m.id, i + 1]));
+    const inFocus = new Set(rollPool().map((m) => m.id));
+    let lines = "", marks = "", html = "";
+    nodes.forEach((n) => {
+      const px = X(n), py = Y(n);
+      if (n.kids.length) {
+        const my = py + TH + (TROW - TH) / 2;
+        n.kids.forEach((k) => (lines += `<path d="M${px} ${py + TH}V${my}H${X(k)}V${Y(k)}"/>`));
+      }
+      const sp = n.spouse && personById[n.spouse];
+      if (sp && nodes.includes(sp) && sp.depth === n.depth) {
+        const [a, b] = X(n) < X(sp) ? [n, sp] : [sp, n];
+        const y = py + TH / 2, x1 = X(a) + TW / 2, x2 = X(b) - TW / 2;
+        marks += `<path class="wed" d="M${x1} ${y}H${x2}"/><text x="${(x1 + x2) / 2}" y="${y - 5}">m.</text>`;
+      }
+      const m = n.mon;
+      const cls = ["tnode", m ? "monarch" : "kin", m && m.disputed ? "disputed" : "", m && !inFocus.has(m.id) ? "dim" : ""].join(" ");
+      html += `<button type="button" class="${cls}" data-id="${n.id}" ${m ? `data-m="${m.id}"` : ""} style="left:${px - TW / 2}px;top:${py}px;width:${TW}px;height:${TH}px">
+        ${m && numbers[m.id] ? `<span class="tnum" title="Order on the throne">${numbers[m.id]}</span>` : ""}
+        <span class="tname">${esc(personName(n))}</span>
+        <span class="tsub">${esc(personSub(n))}</span>
+      </button>`;
+    });
+    return `<h3 class="treehead">${heading}</h3>
+      <div class="treescroll"><div class="treebox" style="width:${W}px;height:${H}px">
+        <svg class="treelines" width="${W}" height="${H}" aria-hidden="true">${lines}${marks}</svg>
+        ${html}
+        <div class="tpop" hidden></div>
+      </div></div>`;
+  }
+
+  function renderTree() {
+    let html = `<div class="legend">
+        <span><i class="lg-mon"></i> Monarch</span>
+        <span><i class="lg-kin"></i> Parent who did not reign</span>
+        <span><b class="tnum">7</b> Order on the throne</span>
+        <span><i class="lg-wed"></i> Married</span>
+      </div>
+      <p class="note">Each monarch hangs from the parent through whom the crown came to them. Tap anyone to see how they fit in. Scroll sideways to see every branch.</p>`;
+    if (settings.saxon) html += treeSection("Before the Conquest", ["edwardelder", "sweyn", "godwinearl"].map((id) => personById[id]));
+    html += treeSection(settings.saxon ? "From the Conquest" : "From William the Conqueror", [personById.william1]);
+    $("#tree").innerHTML = html;
+    $$("#tree .tnode").forEach((b) => b.addEventListener("click", () => showPerson(b)));
+    // Open each tree with its founding ancestor in the middle of the view.
+    $$("#tree .treescroll").forEach((sc) => {
+      const root = $(".tnode", sc);
+      if (root) sc.scrollLeft = root.offsetLeft + TW / 2 - sc.clientWidth / 2;
+    });
+    findYear();
+  }
+
+  function showPerson(btn) {
+    const box = btn.closest(".treebox");
+    const pop = $(".tpop", box);
+    $$("#tree .tnode.sel").forEach((x) => x !== btn && x.classList.remove("sel"));
+    if (btn.classList.contains("sel")) { btn.classList.remove("sel"); pop.hidden = true; return; }
+    btn.classList.add("sel");
+    const p = personById[btn.dataset.id], m = p.mon;
+    const list = (arr) => arr.length > 1 ? arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1] : arr[0];
+    const parent = p.parent && personById[p.parent];
+    const kids = p.kids.map(personName);
+    const spouse = p.spouse ? personById[p.spouse] : people.find((q) => q.spouse === p.id);
+    let body = `<button type="button" class="tclose" aria-label="Close">×</button>
+      <strong>${esc(personName(p))}</strong>${m && m.epithet && !p.name ? ` <em>${esc(m.epithet)}</em>` : ""}`;
+    if (m) body += `<p class="when">${esc(p.reign || reignText(m))} · ${esc(HOUSES[m.house].name)}</p><p>${esc(m.fact)}</p>`;
+    else body += `<p class="when">${esc(p.note)}</p>`;
+    const rel = [];
+    if (parent) rel.push(`Child of ${esc(personName(parent))}.`);
+    if (spouse) rel.push(`Married ${esc(personName(spouse))}.`);
+    if (kids.length) rel.push(`Parent of ${esc(list(kids))}.`);
+    if (rel.length) body += `<p class="rel">${rel.join(" ")}</p>`;
+    pop.innerHTML = body;
+    pop.hidden = false;
+    const left = Math.max(8, Math.min(btn.offsetLeft + TW / 2 - 130, box.offsetWidth - 268));
+    pop.style.left = left + "px";
+    pop.style.top = btn.offsetTop + TH + 8 + "px";
+    $(".tclose", pop).addEventListener("click", () => { btn.classList.remove("sel"); pop.hidden = true; btn.focus(); });
+  }
 
   /* ---------- Study cards (simple Leitner boxes) ---------- */
   let card = null, flipped = false;
@@ -540,5 +687,5 @@
   }, { passive: true });
   turnRollers();
 
-  show(location.hash.slice(1));
+  show(location.hash.slice(1) || (settings.rollView === "tree" ? "tree" : ""));
 })();

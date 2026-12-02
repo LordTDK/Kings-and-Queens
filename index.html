@@ -45,6 +45,10 @@
 
     <!-- The Roll -->
     <section class="panel" id="panel-roll" role="tabpanel" aria-label="The Roll">
+      <div class="viewswitch" role="group" aria-label="View the roll as">
+        <button type="button" data-view="list" aria-pressed="true">List</button>
+        <button type="button" data-view="tree" aria-pressed="false">Family tree</button>
+      </div>
       <div class="finder">
         <label for="find-year">Who reigned in</label>
         <input type="number" id="find-year" inputmode="numeric" min="924" max="2100" placeholder="1415">
@@ -52,7 +56,8 @@
         <output id="find-out" for="find-year" aria-live="polite"></output>
       </div>
       <div id="roll"></div>
-      <p class="note">Tap any name to read more. The line under each name shows the length of the reign.</p>
+      <p class="note" id="roll-note">Tap any name to read more. The line under each name shows the length of the reign.</p>
+      <div id="tree" hidden></div>
     </section>
 
     <!-- Study cards -->

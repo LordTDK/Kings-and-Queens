@@ -491,3 +491,88 @@ input[type="checkbox"] { accent-color: var(--rubric); width: 16px; height: 16px;
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- List / family tree switch ---------- */
+.viewswitch { display: flex; justify-content: center; margin: 0 auto 14px; }
+.viewswitch button {
+  font-family: var(--f-label); font-size: .95rem; letter-spacing: .05em;
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--rule); padding: 5px 16px; cursor: pointer;
+}
+.viewswitch button + button { border-left: none; }
+.viewswitch button:first-child { border-radius: 2px 0 0 2px; }
+.viewswitch button:last-child { border-radius: 0 2px 2px 0; }
+.viewswitch button[aria-pressed="true"] { background: var(--ink); color: var(--parch); border-color: var(--ink); }
+
+/* ---------- Family tree ---------- */
+.legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+  font-size: .88rem; color: var(--ink-soft); margin: 4px 0 2px;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 22px; height: 13px; }
+.lg-mon { border: 1px solid var(--gold); outline: 1px solid var(--gold); outline-offset: 1px; background: rgba(255, 250, 232, .8); }
+.lg-kin { border: 1px dashed var(--ink-soft); }
+.lg-wed { border-top: 2px dashed var(--rubric); height: 0 !important; }
+.treehead {
+  font-family: var(--f-display); font-weight: 400; font-size: 1.5rem;
+  color: var(--rubric); text-align: center; margin: 22px 0 6px;
+}
+.treescroll {
+  overflow-x: auto; padding-bottom: 8px;
+  margin-inline: calc(-1 * clamp(18px, 5vw, 64px) + 8px);
+  border-block: 1px solid var(--rule);
+}
+.treebox { position: relative; margin: 0 auto; }
+.treelines { position: absolute; inset: 0; }
+.treelines path { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; }
+.treelines path.wed { stroke: var(--rubric); stroke-dasharray: 4 3; stroke-width: 1.6; }
+.treelines text { font-family: var(--f-body); font-style: italic; font-size: 12px; fill: var(--rubric); text-anchor: middle; }
+.tnode {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 1px;
+  padding: 4px 6px;
+  font: inherit; color: var(--ink); text-align: center; line-height: 1.12;
+  cursor: pointer;
+}
+.tnode.monarch {
+  background: rgba(255, 250, 232, .92);
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+.tnode.kin { background: rgba(240, 226, 191, .9); border: 1px dashed var(--ink-soft); }
+.tnode .tname { font-size: .84rem; font-weight: 500; text-wrap: balance; }
+.tnode.kin .tname { font-style: italic; font-weight: 400; }
+.tnode .tsub { font-size: .72rem; color: var(--ink-soft); font-variant-numeric: lining-nums; }
+.tnode.monarch .tsub { color: var(--rubric); }
+.tnode:hover .tname { color: var(--rubric); }
+.tnode.dim { opacity: .4; }
+.tnode.hit { background: #f1d98f; }
+.tnode.sel { box-shadow: 0 0 0 3px var(--lapis); }
+.tnode.disputed .tsub::after { content: " · disputed"; }
+.tnum {
+  position: absolute; top: -9px; left: -9px;
+  min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px;
+  display: inline-grid; place-items: center;
+  font-family: var(--f-body); font-size: .72rem; font-weight: 600; font-style: normal;
+  font-variant-numeric: lining-nums;
+  color: var(--parch); background: var(--rubric);
+}
+.legend .tnum { position: static; }
+.tpop {
+  position: absolute; z-index: 5; width: 260px;
+  padding: 12px 14px; font-size: .92rem; line-height: 1.4;
+  background: var(--parch); border: 1px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(60, 35, 10, .35);
+}
+.tpop p { margin: 6px 0 0; }
+.tpop .when { color: var(--ink-soft); font-size: .86rem; font-variant-numeric: lining-nums; }
+.tpop .rel { font-style: italic; }
+.tpop .tclose {
+  float: right; margin: -6px -6px 0 6px; width: 28px; height: 28px;
+  font: inherit; font-size: 1.2rem; line-height: 1; color: var(--ink);
+  background: none; border: none; cursor: pointer;
+}
