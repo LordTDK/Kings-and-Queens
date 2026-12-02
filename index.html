@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roll of English Monarchs</title>
+<meta name="description" content="Learn the kings and queens of England in order, and when each one reigned.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- BODY START -->
+<div class="scroll">
+  <div class="rod" aria-hidden="true"></div>
+  <main class="parchment">
+    <header class="head">
+      <p class="eyebrow" id="eyebrow">Anno Domini 1066 to the present day</p>
+      <h1><span class="cap">T</span>he Roll of English Monarchs</h1>
+      <p class="sub">Learn the kings and queens of England in order, and the years each one reigned.</p>
+      <svg class="flourish" viewBox="0 0 320 18" aria-hidden="true">
+        <path d="M4 9 H130 M190 9 H316" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        <path d="M160 2 L168 9 L160 16 L152 9 Z" fill="currentColor"/>
+        <circle cx="142" cy="9" r="2.4" fill="currentColor"/><circle cx="178" cy="9" r="2.4" fill="currentColor"/>
+      </svg>
+    </header>
+
+    <nav>
+      <ul class="tabs" role="tablist">
+        <li><button class="tab" type="button" role="tab" data-tab="roll" aria-selected="true">The Roll</button></li>
+        <li><button class="tab" type="button" role="tab" data-tab="cards" aria-selected="false">Study Cards</button></li>
+        <li><button class="tab" type="button" role="tab" data-tab="quiz" aria-selected="false">Quiz</button></li>
+        <li><button class="tab" type="button" role="tab" data-tab="order" aria-selected="false">In Order</button></li>
+        <li><button class="tab" type="button" role="tab" data-tab="rhyme" aria-selected="false">The Rhyme</button></li>
+      </ul>
+    </nav>
+
+    <div class="controls" id="controls">
+      <label for="opt-focus">Focus on
+        <select id="opt-focus"></select>
+      </label>
+      <label for="opt-saxon"><input type="checkbox" id="opt-saxon"> Kings before 1066</label>
+    </div>
+
+    <!-- The Roll -->
+    <section class="panel" id="panel-roll" role="tabpanel" aria-label="The Roll">
+      <div class="finder">
+        <label for="find-year">Who reigned in</label>
+        <input type="number" id="find-year" inputmode="numeric" min="924" max="2100" placeholder="1415">
+        <button class="btn ghost" type="button" id="find-go">Find</button>
+        <output id="find-out" for="find-year" aria-live="polite"></output>
+      </div>
+      <div id="roll"></div>
+      <p class="note">Tap any name to read more. The line under each name shows the length of the reign.</p>
+    </section>
+
+    <!-- Study cards -->
+    <section class="panel" id="panel-cards" role="tabpanel" aria-label="Study Cards" hidden>
+      <div class="progress">
+        <span id="progress-text"></span>
+        <div class="meter"><span id="progress-bar"></span></div>
+      </div>
+      <div class="controls">
+        <label for="card-mode">Card shows
+          <select id="card-mode">
+            <option value="name">Name → recall the dates</option>
+            <option value="dates">Dates → recall the name</option>
+            <option value="next">Name → recall who came next</option>
+          </select>
+        </label>
+      </div>
+      <div class="card" id="card" role="button" tabindex="0"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="card-again" disabled>Still learning</button>
+        <button class="btn" type="button" id="card-knew" disabled>I knew it</button>
+        <button class="btn ghost" type="button" id="card-skip">Skip</button>
+      </div>
+      <p class="note">Cards you find hard come round more often. Answer correctly twice in a row to earn a seal on the Roll.</p>
+    </section>
+
+    <!-- Quiz -->
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-label="Quiz" hidden>
+      <div class="tally">
+        <span>Score <b id="t-score">0/0</b></span>
+        <span>Streak <b id="t-streak">0</b></span>
+        <span>Best streak <b id="t-best">0</b></span>
+      </div>
+      <p class="question" id="question" aria-live="polite"></p>
+      <div class="options" id="options"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn lapis" type="button" id="quiz-next" hidden>Next question</button></div>
+    </section>
+
+    <!-- Order -->
+    <section class="panel" id="panel-order" role="tabpanel" aria-label="In Order" hidden>
+      <p class="question">Put these monarchs in the order they reigned, earliest at the top.</p>
+      <div class="controls">
+        <label for="order-mode">Choose
+          <select id="order-mode">
+            <option value="run">Monarchs who reigned one after another</option>
+            <option value="scatter">Monarchs from across the centuries</option>
+          </select>
+        </label>
+      </div>
+      <ol class="order" id="order"></ol>
+      <p class="feedback" id="order-result" aria-live="polite"></p>
+      <div class="btnrow">
+        <button class="btn" type="button" id="order-check">Check my order</button>
+        <button class="btn ghost" type="button" id="order-reveal">Show the answer</button>
+        <button class="btn lapis" type="button" id="order-new">New set</button>
+      </div>
+    </section>
+
+    <!-- Rhyme -->
+    <section class="panel" id="panel-rhyme" role="tabpanel" aria-label="The Rhyme" hidden>
+      <div class="rhyme">
+        <p class="question">A traditional rhyme for the monarchs since 1066. Tap a line to see who it names.</p>
+        <ol class="verse" id="verse"></ol>
+        <div class="gloss" id="gloss" aria-live="polite"></div>
+        <p class="note">“Stee” is Stephen, “Dick” is Richard, “Ned” is Edward and “Bessie” is Elizabeth.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Your progress is kept in this browser only. <button type="button" id="reset">Reset progress</button>
+    </footer>
+  </main>
+  <div class="rod" aria-hidden="true"></div>
+</div>
+<!-- BODY END -->
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
