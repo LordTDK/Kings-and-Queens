@@ -260,7 +260,10 @@ input[type="checkbox"] { accent-color: var(--rubric); width: 16px; height: 16px;
 }
 .house .meta { font-family: var(--f-label); font-size: .85rem; color: var(--ink-soft); letter-spacing: .05em; }
 .house > div { min-width: 0; }
-.house .shield { margin-left: auto; flex: none; }
+.house .arms { margin-left: auto; flex: none; }
+.arms { display: inline-flex; align-items: center; gap: 6px; }
+.shield { filter: drop-shadow(0 1px 1.5px rgba(60, 35, 10, .35)); }
+.house .meta.blazon { display: block; font-family: var(--f-body); font-style: italic; letter-spacing: 0; font-size: .82rem; margin-top: 2px; }
 
 /* ---------- Roll entries ---------- */
 .roll { list-style: none; margin: 0; padding: 0; }
@@ -481,7 +484,8 @@ input[type="checkbox"] { accent-color: var(--rubric); width: 16px; height: 16px;
   body { font-size: 17px; }
   .entry button.row { grid-template-columns: 3.3rem 1fr auto; gap: 2px 10px; }
   .detail { padding-left: calc(3.3rem + 14px); }
-  .house .shield { display: none; }
+  .house .arms .shield { width: 32px; height: 38px; }
+  .house .arms .badge { width: 20px; height: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

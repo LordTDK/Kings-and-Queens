@@ -12,4 +12,4 @@ Open `index.html` in a browser; there is no build step.
 Use *Focus on* to drill one era or royal house, and tick *Kings before 1066* to add the Anglo-Saxon and Danish kings from Æthelstan.
 Progress is stored in the browser's local storage.
 
-Data lives in `data.js`.
+Data lives in `data.js`; the royal arms for each house are drawn in `heraldry.js`.

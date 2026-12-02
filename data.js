@@ -3,21 +3,38 @@
    reigns: optional list of [start, end] pairs for interrupted reigns.
    quiz: false keeps an entry on the roll but out of the games. */
 
+/* arms: which coat heraldry.js draws. Anglo-Saxon and Danish kings bore no
+   heraldry: their shields are the arms later heralds attributed to them.
+   badge: the house's rose, shown beside the shield. */
 const HOUSES = {
-  wessex:      { name: "House of Wessex",      field: "#3f6b3a", charge: "#d9b44a", tincture: "Vert" },
-  denmark:     { name: "House of Denmark",     field: "#2b2522", charge: "#d9b44a", tincture: "Sable" },
-  godwin:      { name: "House of Godwin",      field: "#2f4f8a", charge: "#d9b44a", tincture: "Azure" },
-  normandy:    { name: "House of Normandy",    field: "#9b2a1c", charge: "#d9b44a", tincture: "Gules" },
-  blois:       { name: "House of Blois",       field: "#2f4f8a", charge: "#f1e6c8", tincture: "Azure" },
-  plantagenet: { name: "House of Plantagenet", field: "#9b2a1c", charge: "#d9b44a", tincture: "Gules" },
-  lancaster:   { name: "House of Lancaster",   field: "#b23324", charge: "#f1e6c8", tincture: "Gules" },
-  york:        { name: "House of York",        field: "#efe6cf", charge: "#9b2a1c", tincture: "Argent" },
-  tudor:       { name: "House of Tudor",       field: "#3f6b3a", field2: "#efe6cf", charge: "#b23324", tincture: "Vert & Argent" },
-  stuart:      { name: "House of Stuart",      field: "#d9b44a", charge: "#9b2a1c", tincture: "Or" },
-  interregnum: { name: "Commonwealth",         field: "#7a6a55", charge: "#efe6cf", tincture: "No crown" },
-  hanover:     { name: "House of Hanover",     field: "#9b2a1c", charge: "#efe6cf", tincture: "Gules" },
-  saxecoburg:  { name: "House of Saxe-Coburg and Gotha", field: "#2b2522", charge: "#d9b44a", tincture: "Sable" },
-  windsor:     { name: "House of Windsor",     field: "#5b2a6b", charge: "#d9b44a", tincture: "Purpure" },
+  wessex:      { name: "House of Wessex", arms: "confessor", attributed: true,
+                 blazon: "Azure, a cross patonce between five martlets Or. Attributed to Edward the Confessor." },
+  denmark:     { name: "House of Denmark", arms: "denmark", attributed: true,
+                 blazon: "Or, semé of hearts Gules, three lions passant Azure. The arms of Denmark, later attributed to Cnut." },
+  godwin:      { name: "House of Godwin", arms: "godwin", attributed: true,
+                 blazon: "Gules, two bars between six leopards' faces Or. Attributed to Harold II." },
+  normandy:    { name: "House of Normandy", arms: "normandy", attributed: true,
+                 blazon: "Gules, two lions passant guardant Or. Attributed to William the Conqueror and his sons." },
+  blois:       { name: "House of Blois", arms: "blois", attributed: true,
+                 blazon: "Gules, a sagittary Or. Attributed to King Stephen." },
+  plantagenet: { name: "House of Plantagenet", arms: "england",
+                 blazon: "Gules, three lions passant guardant in pale Or. The royal arms of England from Richard I." },
+  lancaster:   { name: "House of Lancaster", arms: "royal1406", badge: "red",
+                 blazon: "Quarterly, France modern and England. The red rose is the Lancastrian badge." },
+  york:        { name: "House of York", arms: "royal1406", badge: "white",
+                 blazon: "Quarterly, France modern and England. The white rose is the Yorkist badge." },
+  tudor:       { name: "House of Tudor", arms: "royal1406", badge: "tudor",
+                 blazon: "Quarterly, France modern and England. The Tudor rose joins the red and the white." },
+  stuart:      { name: "House of Stuart", arms: "stuart",
+                 blazon: "Quarterly: France and England; Scotland; Ireland; France and England. Royal arms from 1603." },
+  interregnum: { name: "Commonwealth", arms: "protectorate",
+                 blazon: "Quarterly: St George; St Andrew; the harp of Ireland; St George. Over all Cromwell's lion. Arms of the Protectorate." },
+  hanover:     { name: "House of Hanover", arms: "hanover",
+                 blazon: "Quarterly: England impaling Scotland; France; Ireland; Hanover. Royal arms 1714–1801." },
+  saxecoburg:  { name: "House of Saxe-Coburg and Gotha", arms: "uk",
+                 blazon: "Quarterly: England; Scotland; Ireland; England. Royal arms of the United Kingdom." },
+  windsor:     { name: "House of Windsor", arms: "uk",
+                 blazon: "Quarterly: England; Scotland; Ireland; England. Royal arms of the United Kingdom." },
 };
 
 const MONARCHS = [

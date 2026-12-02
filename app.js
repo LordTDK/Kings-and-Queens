@@ -100,18 +100,7 @@
   const sequence = () => MONARCHS.filter((m) => m.quiz !== false && eraOk(m));
 
   /* ---------- Heraldry ---------- */
-  function shield(houseKey, size = 30) {
-    const h = HOUSES[houseKey];
-    const path = "M2 2 H38 V20 C38 34 28 42 20 46 C12 42 2 34 2 20 Z";
-    const field2 = h.field2
-      ? `<path d="M20 2 H38 V20 C38 34 28 42 20 46 Z" fill="${h.field2}"/>`
-      : "";
-    return `<svg class="shield" width="${size}" height="${Math.round(size * 1.2)}" viewBox="0 0 40 48" role="img" aria-label="${esc(h.name)}: ${esc(h.tincture)}">
-      <path d="${path}" fill="${h.field}"/>${field2}
-      <circle cx="20" cy="20" r="5.5" fill="${h.charge}"/>
-      <path d="${path}" fill="none" stroke="#b88a2a" stroke-width="2.5"/>
-    </svg>`;
-  }
+  const shield = (houseKey, size = 30) => Heraldry.shield(houseKey, size);
   const seal = () =>
     `<svg class="sealmark" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Learned"><circle cx="8" cy="8" r="7" fill="#8e1f16"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#c9584a" stroke-width="1"/></svg>`;
   const isLearned = (m) => (mastery[m.id] || 0) >= 2;
@@ -192,8 +181,9 @@
         html += `<div class="house">
           <span class="initial" aria-hidden="true">${esc(label.charAt(0))}</span>
           <div><h2>${esc(m.gap ? h.name : "The House of " + label)}</h2>
-          <span class="meta">${from}–${to} · ${run.filter((r) => !r.gap).length || "no"} ${run.length === 1 && !m.gap ? "reign" : m.gap ? "monarch" : "reigns"}</span></div>
-          ${shield(m.house, 28)}
+          <span class="meta">${from}–${to} · ${run.filter((r) => !r.gap).length || "no"} ${run.length === 1 && !m.gap ? "reign" : m.gap ? "monarch" : "reigns"}</span>
+          <span class="meta blazon">${esc(h.blazon)}</span></div>
+          ${shield(m.house, 40)}
         </div><ol class="roll">`;
         open = true;
         lastHouse = m.house;
@@ -287,14 +277,14 @@
     const el = $("#card");
     let html;
     if (!flipped) {
-      if (mode === "name") html = `${shield(m.house, 34)}<div class="big">${titleHtml(m)}</div>${m.epithet ? `<div class="epithet">${esc(m.epithet)}</div>` : ""}<div class="hint">When did this monarch reign?</div>`;
-      else if (mode === "dates") html = `${shield(m.house, 34)}<div class="bigyear">${reignText(m)}</div><div class="hint">${esc(HOUSES[m.house].name)} · Who reigned?</div>`;
-      else html = `${shield(m.house, 34)}<div class="big">${titleHtml(m)}</div><div class="hint">Who came next?</div>`;
+      if (mode === "name") html = `${shield(m.house, 56)}<div class="big">${titleHtml(m)}</div>${m.epithet ? `<div class="epithet">${esc(m.epithet)}</div>` : ""}<div class="hint">When did this monarch reign?</div>`;
+      else if (mode === "dates") html = `${shield(m.house, 56)}<div class="bigyear">${reignText(m)}</div><div class="hint">${esc(HOUSES[m.house].name)} · Who reigned?</div>`;
+      else html = `${shield(m.house, 56)}<div class="big">${titleHtml(m)}</div><div class="hint">Who came next?</div>`;
       html += `<div class="hint">Tap the card to turn it over</div>`;
     } else {
       if (mode === "next") {
         const s = successor(m);
-        html = `${shield(s.house, 34)}<div class="big">${titleHtml(s)}</div><div class="bigyear">${reignText(s)}</div><p class="fact">${esc(s.fact)}</p>`;
+        html = `${shield(s.house, 56)}<div class="big">${titleHtml(s)}</div><div class="bigyear">${reignText(s)}</div><p class="fact">${esc(s.fact)}</p>`;
       } else {
         const pre = predecessor(m), suc = successor(m);
         html = `<div class="big">${titleHtml(m)}</div>${m.epithet ? `<div class="epithet">${esc(m.epithet)}</div>` : ""}
